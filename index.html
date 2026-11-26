@@ -32,8 +32,7 @@
         </div>
         <button onclick="initGraph()" class="btn-primary">Побудувати граф</button>
     </div>
-
-    <!-- Панель керування кроками -->
+    
     <div class="panel">
         <button onclick="prevStep()">&lt;= Назад</button>
         <button onclick="nextStep()">Наступний крок =&gt;</button>
@@ -41,11 +40,9 @@
         <span id="stepInfo" style="margin-left: 15px; font-weight: bold;"></span>
     </div>
 
-    <!-- Текстове пояснення поточного кроку -->
     <div class="panel" id="description" style="border-left: 5px solid #2563eb;"></div>
 
     <div class="layout">
-        <!-- Ліва картка: Граф -->
         <div class="panel">
             <h3>Граф (Варіант 22)</h3>
             <svg id="graph" width="380" height="320">
@@ -59,7 +56,6 @@
             </svg>
         </div>
 
-        <!-- Права картка: Матриці, степені та особливі вершини -->
         <div class="panel">
             <div class="layout">
                 <div>

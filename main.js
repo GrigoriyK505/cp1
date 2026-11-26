@@ -2,7 +2,7 @@ let n = 7;
 let edges = [];
 let isDirected = true;
 
-// Фіксовані гарні координати для 7 вершин Варіанту 22
+// Фіксовані координати для 7 вершин Варіант 22
 const defaultCoords = {
     1: {x: 190, y: 40},
     2: {x: 80,  y: 160},
@@ -17,45 +17,35 @@ let coords = {};
 let steps = [];
 let currentStep = 0;
 
-// 1. ЗЧИТУВАННЯ ВХІДНИХ ДАНИХ ЗІ СТОРІНКИ (заміна логіки з C#)
+//Вхідні дані
 function initGraph() {
     isDirected = document.getElementById("graphType").value === "1";
     const rawText = document.getElementById("edgesInput").value.trim();
     const lines = rawText.split("\n").map(line => line.trim()).filter(line => line !== "");
 
-    // Перший рядок: кількість вершин і ребер
     const firstLine = lines[0].split(/\s+/);
     n = parseInt(firstLine[0]);
     const m = parseInt(firstLine[1]);
 
-    // Наступні рядки: пари вершин для кожного ребра
     edges = [];
-    for (let j = 1; j <= m && j < lines.length; j++) {
+    for (let j = 1; j <= m && j < lines.length; j++) 
+    {
         const parts = lines[j].split(/\s+/);
         edges.push([parseInt(parts[0]), parseInt(parts[1])]);
     }
 
-    // Якщо вершин <= 7, беремо красиву розкладку; якщо більше — ставимо вершини по колу
     coords = {};
     for (let i = 1; i <= n; i++) 
-        {
-            coords[i] = defaultCoords[i];
-        }
-    //     } else {
-    //         const angle = (2 * Math.PI * (i - 1)) / n - Math.PI / 2;
-    //         coords[i] = {
-    //             x: Math.round(190 + 130 * Math.cos(angle)),
-    //             y: Math.round(160 + 120 * Math.sin(angle))
-    //         };
-    //     }
-    // }
+    {
+        coords[i] = defaultCoords[i];
+    }
 
     currentStep = 0;
     createSteps();
     render();
 }
 
-// 2. ФОРМУВАННЯ ВСІХ КРОКІВ АЛГОРИТМУ
+//Алгоритм
 function createSteps() {
     steps = [];
     let S = Array.from({ length: n }, () => Array(n).fill(0));
@@ -63,29 +53,28 @@ function createSteps() {
     let degText = Array(n).fill("...");
     let specialList = [];
 
-    // Крок 0: Початковий стан
     steps.push({
         text: "Початок: створено нульові матриці суміжності S та інцидентності I.",
         S: copyMatrix(S), I: copyMatrix(I),
         activeEdge: -1, activeRow: -1, degText: [...degText], specialText: "..."
     });
 
-    // Етап 1: Будуємо матриці S та I по кожному ребру
+    //Матриці
     for (let j = 0; j < edges.length; j++) {
         let u = edges[j][0] - 1;
         let v = edges[j][1] - 1;
 
         if (isDirected) {
             S[u][v] = 1;
-            if (u === v) I[u][j] = 2; // петля
+            if (u === v) I[u][j] = 2;
             else {
-                I[u][j] = -1; // виходить з u
-                I[v][j] = 1;  // входить у v
+                I[u][j] = -1;
+                I[v][j] = 1;
             }
         } else {
             S[u][v] = 1;
             S[v][u] = 1;
-            if (u === v) I[u][j] = 2; // петля
+            if (u === v) I[u][j] = 2;
             else {
                 I[u][j] = 1;
                 I[v][j] = 1;
@@ -100,7 +89,7 @@ function createSteps() {
         });
     }
 
-    // Етап 2: Рахуємо степені та напівстепені вершин
+    //Степені вершин
     for (let i = 0; i < n; i++) {
         if (isDirected) {
             let degM = 0, degP = 0;
@@ -124,7 +113,7 @@ function createSteps() {
         });
     }
 
-    // Етап 3: Пошук ізольованих та висячих вершин
+    //Ізольовані та висячі вершини
     for (let i = 0; i < n; i++) {
         let degree = I[i].reduce((sum, val) => sum + Math.abs(val), 0);
         let status = `звичайна (степінь = ${degree})`;
@@ -159,7 +148,7 @@ function copyMatrix(matrix) {
     return matrix.map(row => [...row]);
 }
 
-// 3. ВІДОБРАЖЕННЯ ПОТОЧНОГО КРОКУ НА ЕКРАНІ
+//Кроки
 function render() {
     let state = steps[currentStep];
     document.getElementById("description").innerText = state.text;
@@ -214,10 +203,9 @@ function buildTableHtml(matrix, cols, activeRow, activeCol) {
     return html;
 }
 
-// 4. КЕРУВАННЯ КНОПКАМИ
+//Кнопки
 function nextStep() { if (currentStep < steps.length - 1) { currentStep++; render(); } }
 function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
 function reset()    { currentStep = 0; render(); }
 
-// Запуск при відкритті сторінки
 initGraph();
